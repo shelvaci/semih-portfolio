@@ -95,6 +95,17 @@
   transform: none;
 }
 
+.blog-admin-page .admin-danger {
+  border-color: rgb(255 125 159 / 34%);
+  background: rgb(255 91 136 / 9%);
+  color: #ffb8cb;
+}
+
+.blog-admin-page .admin-danger:hover:not(:disabled) {
+  border-color: #ffb8cb;
+  background: rgb(255 91 136 / 17%);
+}
+
 .admin-heading,
 .admin-actions,
 .admin-dialog-bar {
@@ -155,6 +166,19 @@
   gap: 8px;
 }
 
+.admin-writing-tools {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+  background: var(--bg);
+}
+
 .admin-title,
 .admin-summary,
 .admin-body {
@@ -205,6 +229,7 @@
 }
 
 .admin-actions { justify-content: flex-end; }
+.admin-delete-button { margin-inline-end: auto; }
 
 .admin-dialog {
   width: min(430px, calc(100% - 28px));
@@ -224,6 +249,27 @@
 .admin-preview { width: min(740px, calc(100% - 28px)); }
 .admin-dialog-bar { margin-bottom: 22px; }
 .admin-dialog-bar h2 { font-size: 1rem; }
+
+.admin-image-help {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.admin-dialog .admin-status { margin-top: 0; }
+
+.admin-fields input[type="file"] {
+  padding-block: 8px;
+}
+
+.admin-fields input[type="file"]::file-selector-button {
+  margin-inline-end: 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
 
 @media (max-width: 460px) {
   .admin-main { width: calc(100% - 28px); }

@@ -100,8 +100,10 @@
   const selectedFilters = selectedCategory ? { kategori: selectedCategory } : {};
   const selectedSlug = query.get("yazi");
   const postSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const mediaPath = "/api/blog/media";
+  const mediaIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   const articleTags = new Set([
-    "a", "b", "blockquote", "br", "code", "del", "div", "em", "h2", "h3", "h4", "hr", "i",
+    "a", "b", "blockquote", "br", "code", "del", "div", "em", "figcaption", "figure", "h2", "h3", "h4", "hr", "i",
     "li", "ol", "p", "pre", "s", "strong", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul",
   ]);
   const blockedTags = new Set(["embed", "iframe", "object", "script", "style", "template"]);
@@ -190,7 +192,24 @@
     return node;
   }
 
-  function articleContent(html) {
+  function articleImage(source, postSlug) {
+    const src = source.getAttribute("src");
+    if (!src?.startsWith(`${mediaPath}?`) || src.includes("#")) return null;
+
+    const params = new URLSearchParams(src.slice(mediaPath.length + 1));
+    const slug = params.get("slug");
+    const id = params.get("id");
+    if (params.size !== 2 || slug !== postSlug || !id || !mediaIdPattern.test(id)) return null;
+
+    const img = element("img");
+    img.alt = source.getAttribute("alt") ?? "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = `${mediaPath}?${new URLSearchParams({ slug, id })}`;
+    return img;
+  }
+
+  function articleContent(html, postSlug) {
     const template = document.createElement("template");
     template.innerHTML = html;
 
@@ -203,6 +222,11 @@
         if (child.nodeType !== Node.ELEMENT_NODE || child.namespaceURI !== "http://www.w3.org/1999/xhtml" ||
           blockedTags.has(child.localName)) continue;
 
+        if (child.localName === "img") {
+          const img = articleImage(child, postSlug);
+          if (img) target.append(img);
+          continue;
+        }
         if (!articleTags.has(child.localName)) {
           copyChildren(child, target);
           continue;
@@ -324,7 +348,7 @@
     if (isPreview) {
       body.append(...post.paragraphs.map((paragraph) => element("p", "", paragraph)));
     } else {
-      body.append(articleContent(post.contentHtml));
+      body.append(articleContent(post.contentHtml, post.slug));
     }
     readingPost.replaceChildren(createMeta(post, dateFormat), heading);
     if (post.summary) {

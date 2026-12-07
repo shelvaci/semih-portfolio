@@ -7,9 +7,11 @@ Ziyaretçiler blogu `/blog/` adresinden okur. Editoryal görünümde, mevcutsa e
 
 ### Yönetim paneli
 
-Yönetici `/admin/` adresinde giriş yapar. Başka yerde hazırladığı metni yapıştırır, kategori seçer, okuma görünümünü önizler ve **Yayımla** ile ekler. Mevcut yazılar da panelden güncellenir. Önizleme sırasında içerik veritabanına yazılmaz.
+Yönetici `/admin/` adresinde giriş yapar. Başka yerde hazırladığı metni yapıştırır, kategori seçer, okuma görünümünü önizler ve **Yayımla** ile ekler. Önizleme yazıyı kaydetmez. Yayımlanmış yazıyı düzenleme ekranında güncelleyebilir veya **Yazıyı sil** seçeneğiyle kaldırabilir.
 
-Netlify Functions, yönetim isteğinde oturumu ve tek yetkili kullanıcının kimliğini doğrular. Yayımlanan yazılar Netlify Blobs içinde tutulur ve blogun okuma API'sinden sunulur. Yazı işlemleri GitHub'a commit göndermez.
+**Görsel ekle**, seçtiğiniz noktaya en fazla 3 MiB boyutunda JPEG, PNG veya WebP ekler. İmleç görselin altındaki paragrafta kalır. Blog ziyaretçileri görseli yazı yayımlandıktan sonra görebilir.
+
+Netlify Functions, yönetim isteğinde oturumu ve tek yetkili kullanıcının kimliğini doğrular. Yazılar ve görseller Netlify Blobs içinde tutulur ve blogun okuma API'sinden sunulur. Yazı işlemleri GitHub'a commit göndermez.
 
 ### Netlify kurulumu
 

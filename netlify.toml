@@ -26,6 +26,11 @@
   to = "/.netlify/functions/blog-auth"
   status = 200
 
+[[redirects]]
+  from = "/api/blog/media"
+  to = "/.netlify/functions/blog-media"
+  status = 200
+
 [[headers]]
   for = "/admin/*"
 

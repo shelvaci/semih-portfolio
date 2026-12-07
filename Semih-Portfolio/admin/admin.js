@@ -12,14 +12,25 @@
   const logoutButton = byId("admin-logout");
   const publishButton = byId("admin-publish-button");
   const previewButton = byId("admin-preview-button");
+  const deleteButton = byId("admin-delete-button");
+  const imageButton = byId("admin-image-button");
   const confirmDialog = byId("admin-confirm");
   const previewDialog = byId("admin-preview");
+  const deleteDialog = byId("admin-delete");
+  const imageDialog = byId("admin-image");
+  const imageForm = byId("admin-image-form");
+  const imageStatus = byId("admin-image-status");
   const authStatus = byId("admin-auth-status");
   const archiveStatus = byId("admin-archive-status");
   const editorStatus = byId("admin-editor-status");
   const authEndpoint = "/api/blog/auth";
   const postsEndpoint = "/api/blog/posts";
   const adminEndpoint = "/api/blog/admin";
+  const mediaEndpoint = "/api/blog/media";
+  const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+  const maxImageSize = 3 * 1024 * 1024;
+  const mediaIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const dateFormat = new Intl.DateTimeFormat("tr-TR", {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   });
@@ -39,10 +50,13 @@
   let resumeEditor = false;
   let editorBusy = false;
   let openingArticle = false;
+  let lastBodyRange = null;
+  let imageRange = null;
 
   const allowedTags = new Set([
     "p", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "code", "br", "hr",
     "strong", "em", "s", "a", "table", "thead", "tbody", "tfoot", "tr", "th", "td",
+    "figure", "figcaption", "img",
   ]);
   const droppedTags = new Set([
     "script", "style", "svg", "math", "template", "iframe", "object", "embed", "noscript", "form",
@@ -52,7 +66,7 @@
   ]);
   const blockTags = new Set([
     "div", "section", "article", "main", "p", "h1", "h2", "h3", "h4", "h5", "h6",
-    "ul", "ol", "blockquote", "pre", "table", "hr",
+    "ul", "ol", "blockquote", "pre", "table", "hr", "figure", "figcaption", "img",
   ]);
 
   function element(tag, className, text) {
@@ -70,9 +84,10 @@
   async function request(endpoint, data) {
     const options = { credentials: "same-origin", cache: "no-store", redirect: "error" };
     if (data) {
+      const upload = data instanceof File;
       options.method = "POST";
-      options.headers = { "Content-Type": "application/json" };
-      options.body = JSON.stringify(data);
+      options.headers = { "Content-Type": upload ? data.type : "application/json" };
+      options.body = upload ? data : JSON.stringify(data);
     }
     let response;
     try {
@@ -202,6 +217,24 @@
     }
   }
 
+  function safeImageSource(value) {
+    if (!value) return "";
+    let url;
+    try {
+      url = new URL(value, window.location.origin);
+    } catch {
+      return "";
+    }
+    if (url.origin !== window.location.origin || url.pathname !== mediaEndpoint || url.hash || url.username || url.password) return "";
+    const id = url.searchParams.get("id");
+    const slug = url.searchParams.get("slug");
+    if (!id || !mediaIdPattern.test(id)) return "";
+    if (slug !== null && (slug.length > 100 || !slugPattern.test(slug))) return "";
+    if (Array.from(url.searchParams).length !== (slug === null ? 1 : 2)) return "";
+    const params = new URLSearchParams(slug === null ? { id } : { slug, id });
+    return `${mediaEndpoint}?${params}`;
+  }
+
   function cleanHtml(html) {
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -214,6 +247,16 @@
       }
       if (source.nodeType !== Node.ELEMENT_NODE || droppedTags.has(source.localName)) return;
       let tag = tagAliases.get(source.localName) || source.localName;
+      if (tag === "img") {
+        const src = safeImageSource(source.getAttribute("src"));
+        if (src) {
+          const image = element("img");
+          image.setAttribute("src", src);
+          image.alt = source.getAttribute("alt") ?? "";
+          destination.append(image);
+        }
+        return;
+      }
       if (tag === "div" && !Array.from(source.children).some((child) => blockTags.has(child.localName))) tag = "p";
       if (tag === "strong" && source.style?.fontWeight === "normal") tag = "span";
       const href = tag === "a" ? safeHref(source.getAttribute("href")) : "";
@@ -258,8 +301,14 @@
     return fragment;
   }
 
+  function hasEditorContent(node) {
+    return Boolean(node.textContent.trim() || (node.nodeType === Node.ELEMENT_NODE && (
+      node.matches("img, hr") || node.querySelector("img, hr")
+    )));
+  }
+
   function updateEmpty() {
-    body.dataset.empty = String(!body.textContent.trim());
+    body.dataset.empty = String(!hasEditorContent(body));
   }
 
   function pasteArticle(event) {
@@ -268,14 +317,17 @@
     if (!transfer) return;
     const rich = transfer.getData("text/html");
     let fragment = rich ? cleanHtml(rich) : null;
-    if (!fragment?.textContent.trim()) fragment = paragraphText(transfer.getData("text/plain"));
+    if (!fragment?.textContent.trim() && !fragment?.querySelector("img")) {
+      fragment = paragraphText(transfer.getData("text/plain"));
+    }
     if (!fragment.childNodes.length) return;
 
     const selection = window.getSelection();
     const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
     const last = fragment.lastChild;
-    if (!body.textContent.trim() || !range || !body.contains(range.commonAncestorContainer)) {
-      if (body.textContent.trim()) body.append(fragment);
+    const hasContent = hasEditorContent(body);
+    if (!hasContent || !range || !body.contains(range.commonAncestorContainer)) {
+      if (hasContent) body.append(fragment);
       else body.replaceChildren(fragment);
     } else {
       range.deleteContents();
@@ -292,8 +344,118 @@
     dirty = true;
   }
 
+  function rememberBodyRange() {
+    if (editor.hidden || editorBusy || imageDialog.open) return;
+    const selection = window.getSelection();
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !body.contains(range.commonAncestorContainer)) return;
+    lastBodyRange = range.cloneRange();
+    lastBodyRange.collapse(true);
+  }
+
+  function isBlock(node) {
+    return blockTags.has(node?.localName);
+  }
+
+  function insertImage(range, src, alt) {
+    const image = element("img");
+    image.src = src;
+    image.alt = alt;
+    const figure = element("figure");
+    figure.append(image);
+
+    let anchor = null;
+    let trailing = document.createDocumentFragment();
+    if (range.startContainer === body) {
+      anchor = body.childNodes[range.startOffset] ?? null;
+    } else {
+      let block = range.startContainer;
+      while (block.parentNode !== body) block = block.parentNode;
+      anchor = block.nextSibling;
+      if (!block.matches?.("figure, img, hr")) {
+        if (!isBlock(block)) {
+          while (anchor && !isBlock(anchor)) anchor = anchor.nextSibling;
+        }
+        const tail = range.cloneRange();
+        if (anchor) tail.setEndBefore(anchor);
+        else tail.setEnd(body, body.childNodes.length);
+        trailing = tail.extractContents();
+        if (!hasEditorContent(block)) block.remove();
+      }
+    }
+
+    let paragraph = trailing.firstChild;
+    if (!paragraph?.matches?.("p, div") || Array.from(paragraph.children).some(isBlock)) {
+      paragraph = element("p");
+      while (trailing.firstChild && !isBlock(trailing.firstChild)) paragraph.append(trailing.firstChild);
+      trailing.prepend(paragraph);
+    }
+    if (!hasEditorContent(paragraph)) paragraph.replaceChildren(element("br"));
+    body.insertBefore(figure, anchor);
+    body.insertBefore(trailing, anchor);
+    return paragraph;
+  }
+
+  function openImageDialog() {
+    if (editorBusy) return;
+    rememberBodyRange();
+    imageRange = lastBodyRange && body.contains(lastBodyRange.startContainer)
+      ? lastBodyRange.cloneRange() : document.createRange();
+    if (!body.contains(imageRange.startContainer)) {
+      imageRange.selectNodeContents(body);
+      imageRange.collapse(false);
+    }
+    imageForm.reset();
+    status(imageStatus);
+    imageDialog.returnValue = "cancel";
+    imageDialog.showModal();
+  }
+
+  async function uploadImage(file, alt) {
+    if (!imageTypes.has(file?.type)) {
+      status(imageStatus, "JPG, PNG veya WebP biçiminde bir görsel seç.", "error");
+      return;
+    }
+    if (!file.size || file.size > maxImageSize) {
+      status(imageStatus, file.size ? "Görsel en fazla 3 MB olabilir." : "Görsel dosyası boş.", "error");
+      return;
+    }
+    const controls = Array.from(imageForm.elements);
+    setEditorBusy(true);
+    controls.forEach((control) => { control.disabled = true; });
+    status(imageStatus, "Görsel yükleniyor…");
+    let paragraph;
+    try {
+      const { id, url } = await request(mediaEndpoint, file);
+      const src = safeImageSource(url);
+      if (!id || src !== `${mediaEndpoint}?id=${id}`) throw new Error("Görsel yüklenemedi.");
+      paragraph = insertImage(imageRange, src, alt);
+      dirty = true;
+      updateEmpty();
+      status(editorStatus, "Görsel eklendi.", "success");
+      imageDialog.close();
+    } catch (error) {
+      if (error.status === 401) imageDialog.close();
+      if (!demandLogin(error)) status(imageStatus, error.message, "error");
+    } finally {
+      setEditorBusy(false);
+      controls.forEach((control) => { control.disabled = false; });
+    }
+    if (!paragraph) return;
+    body.focus({ preventScroll: true });
+    const caret = document.createRange();
+    caret.setStart(paragraph, 0);
+    caret.collapse(true);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(caret);
+    rememberBodyRange();
+    paragraph.scrollIntoView({ block: "nearest" });
+  }
+
   function openEditor(post = null) {
     activeArticle = post;
+    lastBodyRange = null;
     postForm.reset();
     fields.title.value = post?.title ?? "";
     fields.summary.value = post?.summary ?? "";
@@ -306,6 +468,7 @@
     updateEmpty();
     byId("admin-editor-title").textContent = post ? "Yazıyı düzenle" : "Yeni yazı";
     publishButton.textContent = post ? "Güncelle" : "Yayımla";
+    deleteButton.hidden = !post;
     status(editorStatus);
     setScreen("editor");
     fields.title.focus();
@@ -336,8 +499,8 @@
     }
     const output = element("div");
     output.append(cleanHtml(body.innerHTML));
-    if (!output.textContent.trim()) {
-      status(editorStatus, "Yazı metni gerekli.", "error");
+    if (!output.textContent.trim() && !output.querySelector("img")) {
+      status(editorStatus, "Yazı metni veya görsel gerekli.", "error");
       body.focus();
       return null;
     }
@@ -354,6 +517,8 @@
     editorBusy = busy;
     previewButton.disabled = busy;
     publishButton.disabled = busy;
+    deleteButton.disabled = busy;
+    imageButton.disabled = busy;
     byId("admin-back").disabled = busy;
     logoutButton.disabled = busy;
   }
@@ -391,6 +556,23 @@
         : { action: "publish", post });
       dirty = false;
       await openArchive(updating ? "Yazı güncellendi." : "Yazı yayımlandı.");
+      byId("admin-archive-title").focus();
+    } catch (error) {
+      if (!demandLogin(error)) status(editorStatus, error.message, "error");
+    } finally {
+      setEditorBusy(false);
+    }
+  }
+
+  async function deleteArticle({ slug, version }) {
+    setEditorBusy(true);
+    status(editorStatus, "Yazı siliniyor…");
+    try {
+      const { deleted } = await request(adminEndpoint, { action: "delete", slug, version });
+      if (deleted !== true) throw new Error("Yazı silinemedi.");
+      activeArticle = null;
+      dirty = false;
+      await openArchive("Yazı silindi.");
       byId("admin-archive-title").focus();
     } catch (error) {
       if (!demandLogin(error)) status(editorStatus, error.message, "error");
@@ -472,6 +654,17 @@
   body.addEventListener("input", updateEmpty);
   body.addEventListener("paste", pasteArticle);
   body.addEventListener("drop", (event) => event.preventDefault());
+  document.addEventListener("selectionchange", rememberBodyRange);
+  imageButton.addEventListener("pointerdown", rememberBodyRange);
+  imageButton.addEventListener("click", openImageDialog);
+  imageDialog.addEventListener("cancel", (event) => {
+    if (editorBusy) event.preventDefault();
+  });
+  imageForm.addEventListener("submit", (event) => {
+    if (event.submitter?.value === "cancel") return;
+    event.preventDefault();
+    if (!editorBusy) uploadImage(imageForm.elements.image.files[0], imageForm.elements.alt.value.trim());
+  });
   byId("admin-new").addEventListener("click", () => {
     if (!openingArticle) openEditor();
   });
@@ -484,6 +677,15 @@
   previewButton.addEventListener("click", () => {
     const post = !editorBusy && collectPost();
     if (post) showPreview(post);
+  });
+  deleteButton.addEventListener("click", () => {
+    if (editorBusy || !activeArticle) return;
+    byId("admin-delete-description").textContent = `“${activeArticle.title}” blogdan kalıcı olarak silinecek.`;
+    deleteDialog.returnValue = "cancel";
+    deleteDialog.showModal();
+  });
+  deleteDialog.addEventListener("close", () => {
+    if (deleteDialog.returnValue === "delete" && !editorBusy && activeArticle) deleteArticle(activeArticle);
   });
   postForm.addEventListener("submit", (event) => {
     event.preventDefault();

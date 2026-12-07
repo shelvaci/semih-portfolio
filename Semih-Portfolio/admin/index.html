@@ -59,7 +59,10 @@
             <input id="admin-title" class="admin-title" name="title" type="text" maxlength="160" required />
             <label for="admin-summary">Özet</label>
             <textarea id="admin-summary" class="admin-summary" name="summary" rows="2" maxlength="360"></textarea>
-            <span id="admin-body-label">Yazı</span>
+            <div class="admin-writing-tools">
+              <span id="admin-body-label">Yazı</span>
+              <button id="admin-image-button" class="btn btn-ghost" type="button" aria-haspopup="dialog">Görsel ekle</button>
+            </div>
             <div id="admin-body" class="admin-body blog-reading-body" contenteditable="true" role="textbox" aria-labelledby="admin-body-label" aria-multiline="true" aria-required="true" data-empty="true" data-placeholder="Yazını buraya yapıştır."></div>
           </div>
 
@@ -79,6 +82,7 @@
           </div>
 
           <div class="admin-actions">
+            <button id="admin-delete-button" class="btn admin-danger admin-delete-button" type="button" aria-haspopup="dialog" hidden>Yazıyı sil</button>
             <button id="admin-preview-button" class="btn btn-ghost" type="button">Önizle</button>
             <button id="admin-publish-button" class="btn btn-primary" type="submit">Yayımla</button>
           </div>
@@ -86,6 +90,23 @@
         </form>
       </section>
     </main>
+
+    <dialog id="admin-image" class="admin-dialog" aria-labelledby="admin-image-heading">
+      <h2 id="admin-image-heading">Görsel ekle</h2>
+      <form id="admin-image-form" class="admin-fields" method="dialog">
+        <label>
+          Görsel dosyası
+          <input name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="admin-image-help" required autofocus />
+        </label>
+        <p id="admin-image-help" class="admin-image-help">JPG, PNG veya WebP · En fazla 3 MB</p>
+        <label>Alternatif metin (isteğe bağlı) <input name="alt" type="text" maxlength="250" /></label>
+        <div class="admin-actions">
+          <button class="btn btn-ghost" type="submit" value="cancel" formnovalidate>Vazgeç</button>
+          <button class="btn btn-primary" type="submit" value="insert">Ekle</button>
+        </div>
+        <p id="admin-image-status" class="admin-status" role="status"></p>
+      </form>
+    </dialog>
 
     <dialog id="admin-preview" class="admin-dialog admin-preview" aria-labelledby="admin-preview-heading">
       <div class="admin-dialog-bar">
@@ -101,6 +122,15 @@
       <form class="admin-actions" method="dialog">
         <button class="btn btn-ghost" type="submit" value="cancel" autofocus>Vazgeç</button>
         <button id="admin-confirm-button" class="btn btn-primary" type="submit" value="confirm">Yayımla</button>
+      </form>
+    </dialog>
+
+    <dialog id="admin-delete" class="admin-dialog" aria-labelledby="admin-delete-heading" aria-describedby="admin-delete-description">
+      <h2 id="admin-delete-heading">Yazıyı sil</h2>
+      <p id="admin-delete-description"></p>
+      <form class="admin-actions" method="dialog">
+        <button class="btn btn-ghost" type="submit" value="cancel" autofocus>Vazgeç</button>
+        <button class="btn admin-danger" type="submit" value="delete">Sil</button>
       </form>
     </dialog>
   </body>

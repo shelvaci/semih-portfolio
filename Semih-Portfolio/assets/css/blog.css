@@ -248,7 +248,7 @@
   overflow-wrap: anywhere;
 }
 
-.blog-reading-body :is(p, div, ul, ol, blockquote, pre, hr, h2, h3, h4) + * {
+.blog-reading-body :is(p, div, ul, ol, blockquote, pre, hr, h2, h3, h4, figure, img) + * {
   margin-top: 1.08em;
 }
 
@@ -273,6 +273,20 @@
   padding-inline-start: 1em;
   border-inline-start: 2px solid var(--cyan);
   color: var(--muted);
+}
+
+.blog-reading-body img {
+  height: auto;
+  margin-inline: auto;
+  border-radius: 10px;
+}
+
+.blog-reading-body figcaption {
+  margin-top: 0.6em;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .blog-reading-body :is(code, pre) {

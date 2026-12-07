@@ -1,10 +1,7 @@
 (() => {
-  const languageStorageKey = "portfolio-language";
   const labels = {
     tr: {
-      portfolio: "Portfolyo",
       title: "Blog",
-      navigation: "Ana menü",
       categories: "Kategoriler",
       all: "Tümü",
       featured: "Öne çıkan yazı",
@@ -18,12 +15,9 @@
       preview: "Önizleme · Örnek yazılar",
       back: "Yazılara dön",
       missing: "Yazı bulunamadı.",
-      switchLanguage: "İngilizceye geç",
     },
     en: {
-      portfolio: "Portfolio",
       title: "Blog",
-      navigation: "Main menu",
       categories: "Categories",
       all: "All",
       featured: "Featured article",
@@ -37,7 +31,6 @@
       preview: "Preview · Sample articles",
       back: "Back to articles",
       missing: "Article not found.",
-      switchLanguage: "Switch to Turkish",
     },
   };
 
@@ -111,8 +104,6 @@
   let post = null;
   let loadState = "loading";
 
-  const navigation = document.querySelector(".blog-nav");
-  const languageToggle = document.getElementById("blog-language");
   const previewNotice = document.getElementById("blog-preview-notice");
   const listView = document.getElementById("blog-list-view");
   const filterList = document.getElementById("blog-filter-list");
@@ -127,12 +118,7 @@
   const readingPost = document.getElementById("blog-reading-post");
   const back = document.getElementById("blog-back");
 
-  let language = "tr";
-  try {
-    language = window.localStorage.getItem(languageStorageKey) === "en" ? "en" : "tr";
-  } catch {
-    // The blog remains usable when storage is blocked.
-  }
+  let language = document.documentElement.lang;
 
   function isValidPost(post) {
     return post && typeof post.slug === "string" && postSlugPattern.test(post.slug) &&
@@ -361,18 +347,15 @@
   }
 
   function render() {
+    language = document.documentElement.lang;
     const copy = labels[language];
     const dateFormat = new Intl.DateTimeFormat(language === "tr" ? "tr-TR" : "en-GB", {
       day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
     });
-    document.documentElement.lang = language;
     document.querySelectorAll("[data-blog-copy]").forEach((node) => {
       const value = copy[node.dataset.blogCopy];
       if (value !== undefined) node.textContent = value;
     });
-    navigation.setAttribute("aria-label", copy.navigation);
-    languageToggle.textContent = language === "tr" ? "EN" : "TR";
-    languageToggle.setAttribute("aria-label", copy.switchLanguage);
     previewNotice.hidden = !isPreview;
     listView.hidden = selectedSlug !== null;
     reader.hidden = selectedSlug === null;
@@ -384,17 +367,7 @@
     }
   }
 
-  languageToggle.addEventListener("click", () => {
-    language = language === "tr" ? "en" : "tr";
-    try {
-      window.localStorage.setItem(languageStorageKey, language);
-    } catch {
-      // The current page still changes language when storage is blocked.
-    }
-    render();
-  });
-
+  document.addEventListener("portfolio-languagechange", render);
   render();
-  languageToggle.hidden = false;
   loadPosts().then(render);
 })();

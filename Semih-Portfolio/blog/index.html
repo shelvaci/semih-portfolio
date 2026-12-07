@@ -10,17 +10,29 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../assets/css/style.css" />
     <link rel="stylesheet" href="../assets/css/blog.css" />
+    <script defer src="../assets/js/navigation.js"></script>
     <script defer src="taxonomy.js"></script>
     <script defer src="blog.js"></script>
   </head>
   <body class="blog-page">
-    <header class="blog-header">
-      <nav class="container blog-nav" aria-label="Ana menü">
-        <a href="../index.html" class="logo">Semih<span>.dev</span></a>
-        <div class="blog-nav-actions">
-          <a href="../index.html" data-blog-copy="portfolio">Portfolyo</a>
-          <a href="index.html" aria-current="page" data-blog-copy="title">Blog</a>
-          <button type="button" class="blog-language" id="blog-language" hidden>EN</button>
+    <header class="site-header" id="siteHeader">
+      <nav class="navbar container" aria-label="Ana menü" data-nav-label="primary">
+        <a href="../index.html#home" class="logo" aria-label="Semih.dev ana sayfa" data-nav-label="logo">Semih<span>.dev</span></a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menüyü aç" aria-controls="navPanel" aria-expanded="false" hidden>
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-panel" id="navPanel">
+          <a href="../index.html#home" class="nav-link" data-nav-copy="home">Ana Sayfa</a>
+          <a href="../index.html#about" class="nav-link" data-nav-copy="about">Hakkımda</a>
+          <a href="../index.html#skills" class="nav-link" data-nav-copy="skills">Yetenekler</a>
+          <a href="../index.html#projects" class="nav-link" data-nav-copy="projects">Projeler</a>
+          <a href="../index.html#experience" class="nav-link" data-nav-copy="experience">Deneyim</a>
+          <a href="index.html" class="nav-link active" aria-current="page">Blog</a>
+          <a href="../index.html#contact" class="nav-link" data-nav-copy="contact">İletişim</a>
+          <button class="lang-toggle" id="langToggle" type="button" aria-label="İngilizceye geç" data-nav-label="switchLanguage" hidden>EN</button>
+          <a href="../assets/files/Semih_Helvacikara_CV.pdf" class="resume-btn" data-nav-copy="resume">CV</a>
         </div>
       </nav>
     </header>

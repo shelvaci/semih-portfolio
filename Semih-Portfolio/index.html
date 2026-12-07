@@ -15,6 +15,8 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/css/style.css" />
+    <script defer src="assets/js/navigation.js"></script>
+    <script defer src="assets/js/script.js"></script>
   </head>
   <body>
     <div class="cursor-glow" aria-hidden="true"></div>
@@ -33,23 +35,23 @@
 
     <!-- Fixed glass navigation: active links are updated from JavaScript while scrolling. -->
     <header class="site-header" id="siteHeader">
-      <nav class="navbar container" aria-label="Ana menü" data-i18n-aria-label="nav.primary">
-        <a href="#home" class="logo" aria-label="Semih.dev ana sayfa" data-i18n-aria-label="nav.logo">Semih<span>.dev</span></a>
+      <nav class="navbar container" aria-label="Ana menü" data-nav-label="primary">
+        <a href="#home" class="logo" aria-label="Semih.dev ana sayfa" data-nav-label="logo">Semih<span>.dev</span></a>
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menüyü aç" aria-controls="navPanel" aria-expanded="false" hidden>
           <span></span>
           <span></span>
           <span></span>
         </button>
         <div class="nav-panel" id="navPanel">
-          <a href="#home" class="nav-link active" data-i18n="nav.home">Ana Sayfa</a>
-          <a href="#about" class="nav-link" data-i18n="nav.about">Hakkımda</a>
-          <a href="#skills" class="nav-link" data-i18n="nav.skills">Yetenekler</a>
-          <a href="#projects" class="nav-link" data-i18n="nav.projects">Projeler</a>
-          <a href="#experience" class="nav-link" data-i18n="nav.experience">Deneyim</a>
+          <a href="#home" class="nav-link active" data-nav-copy="home">Ana Sayfa</a>
+          <a href="#about" class="nav-link" data-nav-copy="about">Hakkımda</a>
+          <a href="#skills" class="nav-link" data-nav-copy="skills">Yetenekler</a>
+          <a href="#projects" class="nav-link" data-nav-copy="projects">Projeler</a>
+          <a href="#experience" class="nav-link" data-nav-copy="experience">Deneyim</a>
           <a href="blog/index.html" class="nav-link">Blog</a>
-          <a href="#contact" class="nav-link" data-i18n="nav.contact">İletişim</a>
-          <button class="lang-toggle" id="langToggle" type="button" aria-label="İngilizceye geç" data-i18n-aria-label="nav.switchLanguage" hidden>EN</button>
-          <a href="assets/files/Semih_Helvacikara_CV.pdf" class="resume-btn" data-i18n="nav.resume">CV</a>
+          <a href="#contact" class="nav-link" data-nav-copy="contact">İletişim</a>
+          <button class="lang-toggle" id="langToggle" type="button" aria-label="İngilizceye geç" data-nav-label="switchLanguage" hidden>EN</button>
+          <a href="assets/files/Semih_Helvacikara_CV.pdf" class="resume-btn" data-nav-copy="resume">CV</a>
         </div>
       </nav>
     </header>
@@ -492,6 +494,5 @@
       </div>
     </footer>
 
-    <script src="assets/js/script.js"></script>
   </body>
 </html>

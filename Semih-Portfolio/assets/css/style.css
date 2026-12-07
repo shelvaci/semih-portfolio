@@ -22,6 +22,8 @@
   --radius: 22px;
   --font-heading: "Orbitron", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --header-top: 16px;
+  --header-height: 72px;
 }
 
 * {
@@ -191,7 +193,7 @@ img {
 /* Header and navigation */
 .site-header {
   position: fixed;
-  top: 16px;
+  top: var(--header-top);
   left: 0;
   right: 0;
   z-index: 1000;
@@ -201,7 +203,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 72px;
+  min-height: var(--header-height);
   padding: 0 18px 0 24px;
   border: 1px solid var(--glass-border);
   border-radius: 18px;
@@ -218,6 +220,11 @@ img {
 
 .logo span {
   color: var(--cyan);
+}
+
+.site-header :is(a, button):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
 }
 
 .nav-panel {
@@ -1761,7 +1768,7 @@ img {
   .site-header:not(.menu-ready) {
     position: relative;
     top: 0;
-    padding-top: 16px;
+    padding-top: var(--header-top);
   }
 
   .site-header:not(.menu-ready) .navbar {
@@ -1875,8 +1882,8 @@ img {
     padding: 82px 0;
   }
 
-  .navbar {
-    min-height: 64px;
+  :root {
+    --header-height: 64px;
   }
 
   .hero {

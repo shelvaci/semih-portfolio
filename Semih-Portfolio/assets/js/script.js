@@ -11,10 +11,7 @@ if (identityToken) {
   window.location.replace(admin);
 }
 
-const siteHeader = document.getElementById("siteHeader");
 const loader = document.getElementById("loader");
-const menuToggle = document.getElementById("menuToggle");
-const navPanel = document.getElementById("navPanel");
 const navLinks = document.querySelectorAll(".nav-link");
 const typingText = document.getElementById("typingText");
 const heroOrbit = document.getElementById("heroOrbit");
@@ -22,25 +19,11 @@ const cursorGlow = document.querySelector(".cursor-glow");
 const contactForm = document.getElementById("contactForm");
 const formMessage = document.getElementById("formMessage");
 const year = document.getElementById("year");
-const langToggle = document.getElementById("langToggle");
-const languageStorageKey = "portfolio-language";
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const translations = {
   tr: {
     "loader.title": "Portfolio Sistemi Başlatılıyor",
-    "nav.primary": "Ana menü",
-    "nav.logo": "Semih.dev ana sayfa",
-    "nav.openMenu": "Menüyü aç",
-    "nav.closeMenu": "Menüyü kapat",
-    "nav.switchLanguage": "İngilizceye geç",
-    "nav.home": "Ana Sayfa",
-    "nav.about": "Hakkımda",
-    "nav.skills": "Yetenekler",
-    "nav.projects": "Projeler",
-    "nav.experience": "Deneyim",
-    "nav.contact": "İletişim",
-    "nav.resume": "CV",
     "hero.eyebrow": "Bilgisayar Mühendisliği / Yazılım / Dijital Ürünler",
     "hero.social": "Sosyal bağlantılar",
     "hero.scroll": "Hakkımda bölümüne git",
@@ -145,18 +128,6 @@ const translations = {
   },
   en: {
     "loader.title": "Initializing Portfolio System",
-    "nav.primary": "Primary navigation",
-    "nav.logo": "Semih.dev home",
-    "nav.openMenu": "Open menu",
-    "nav.closeMenu": "Close menu",
-    "nav.switchLanguage": "Switch to Turkish",
-    "nav.home": "Home",
-    "nav.about": "About",
-    "nav.skills": "Skills",
-    "nav.projects": "Projects",
-    "nav.experience": "Experience",
-    "nav.contact": "Contact",
-    "nav.resume": "Resume",
     "hero.eyebrow": "Computer Engineering / Software / Digital Products",
     "hero.social": "Social links",
     "hero.scroll": "Go to About Me",
@@ -321,7 +292,6 @@ function applyLanguage(language) {
   charIndex = 0;
   deleting = false;
 
-  document.documentElement.lang = currentLanguage;
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
     if (copy[key]) {
@@ -340,10 +310,6 @@ function applyLanguage(language) {
     element.setAttribute("aria-label", copy[element.dataset.i18nAriaLabel]);
   });
 
-  const menuLabel = menuToggle.getAttribute("aria-expanded") === "true" ? "nav.closeMenu" : "nav.openMenu";
-  menuToggle.setAttribute("aria-label", copy[menuLabel]);
-  langToggle.textContent = currentLanguage === "tr" ? "EN" : "TR";
-
   window.clearTimeout(typingTimer);
   if (prefersReducedMotion) {
     typingText.textContent = roles[0];
@@ -352,25 +318,8 @@ function applyLanguage(language) {
   }
 }
 
-function getSavedLanguage() {
-  try {
-    return window.localStorage.getItem(languageStorageKey) === "en" ? "en" : "tr";
-  } catch {
-    return "tr";
-  }
-}
-
-langToggle.addEventListener("click", () => {
-  applyLanguage(currentLanguage === "tr" ? "en" : "tr");
-  try {
-    window.localStorage.setItem(languageStorageKey, currentLanguage);
-  } catch {
-    // Language switching still works when the browser blocks storage.
-  }
-});
-
-applyLanguage(getSavedLanguage());
-langToggle.hidden = false;
+document.addEventListener("portfolio-languagechange", () => applyLanguage(document.documentElement.lang));
+applyLanguage(document.documentElement.lang);
 
 // Fade after loading, with a time limit for a slow resource.
 const dismissLoader = () => loader.classList.add("hidden");
@@ -382,36 +331,6 @@ window.addEventListener("load", () => {
   }, 1200);
 }, { once: true });
 loader.hidden = false;
-
-// Mobile navigation toggle with accessible expanded state.
-function setMenuOpen(isOpen) {
-  navPanel.classList.toggle("open", isOpen);
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute(
-    "aria-label",
-    translations[currentLanguage][isOpen ? "nav.closeMenu" : "nav.openMenu"]
-  );
-}
-
-menuToggle.addEventListener("click", () => {
-  setMenuOpen(!navPanel.classList.contains("open"));
-});
-
-navLinks.forEach((link) => {
-  link.addEventListener("click", () => {
-    setMenuOpen(false);
-  });
-});
-
-siteHeader.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && navPanel.classList.contains("open")) {
-    setMenuOpen(false);
-    menuToggle.focus();
-  }
-});
-
-siteHeader.classList.add("menu-ready");
-menuToggle.hidden = false;
 
 // Intersection observer handles reveal animations and active nav state.
 if ("IntersectionObserver" in window) {

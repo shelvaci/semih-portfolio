@@ -9,73 +9,15 @@
   display: none;
 }
 
-.blog-page :is(a, button):focus-visible {
+.blog-main :is(a, button):focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
 
-.blog-header {
-  border-bottom: 1px solid var(--line);
-  background: rgba(5, 8, 22, 0.4);
-}
-
-.blog-nav {
-  display: flex;
-  min-height: 76px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  padding-block: 8px;
-}
-
-.blog-nav .logo {
-  flex: none;
-}
-
-.blog-nav-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px 12px;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.blog-nav-actions a,
-.blog-language,
-.blog-filter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border-radius: 999px;
-}
-
-.blog-nav-actions a {
-  color: var(--muted);
-}
-
-.blog-nav-actions a:hover,
-.blog-nav-actions a[aria-current="page"] {
-  color: var(--text);
-}
-
-.blog-language {
-  min-width: 44px;
-  border: 1px solid var(--line);
-  color: var(--text);
-  background: transparent;
-  cursor: pointer;
-}
-
-.blog-language:hover {
-  border-color: var(--cyan);
-}
-
 .blog-main {
+  --blog-padding: clamp(48px, 8vw, 112px);
   width: min(960px, calc(100% - 40px));
-  padding-block: clamp(48px, 8vw, 112px);
+  padding-block: calc(var(--header-top) + var(--header-height) + var(--blog-padding)) var(--blog-padding);
 }
 
 .blog-title {
@@ -98,8 +40,13 @@
 }
 
 .blog-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding-inline: 16px;
   border: 1px solid var(--line);
+  border-radius: 999px;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 600;
@@ -334,15 +281,15 @@
   text-underline-offset: 4px;
 }
 
+@media (max-width: 980px) {
+  .site-header:not(.menu-ready) + .blog-main {
+    padding-top: var(--blog-padding);
+  }
+}
+
 @media (max-width: 420px) {
-  .blog-nav,
   .blog-main {
     width: calc(100% - 28px);
-  }
-
-  .blog-nav-actions {
-    gap: 4px 8px;
-    font-size: 0.85rem;
   }
 
   .blog-filter {

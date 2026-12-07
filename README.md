@@ -9,7 +9,7 @@ Ziyaretçiler blogu `/blog/` adresinden okur. Editoryal görünümde, mevcutsa e
 
 Yönetici `/admin/` adresinde giriş yapar. Başka yerde hazırladığı metni yapıştırır, kategori seçer, okuma görünümünü önizler ve **Yayımla** ile ekler. Önizleme yazıyı kaydetmez. Yayımlanmış yazıyı düzenleme ekranında güncelleyebilir veya **Yazıyı sil** seçeneğiyle kaldırabilir.
 
-**Görsel ekle**, seçtiğiniz noktaya en fazla 3 MiB boyutunda JPEG, PNG veya WebP ekler. İmleç görselin altındaki paragrafta kalır. Blog ziyaretçileri görseli yazı yayımlandıktan sonra görebilir.
+**Görsel ekle**, seçtiğiniz noktaya JPEG, PNG veya WebP ekler. En fazla 20 MiB boyutunda dosya seçilebilir. 4 MiB üzerindeki sabit görseller tarayıcıda küçültülür. Hareketli görseller 4 MiB'a kadar doğrudan yüklenir. İmleç görselin altındaki paragrafta kalır. Blog ziyaretçileri görseli yazı yayımlandıktan sonra görebilir.
 
 Netlify Functions, yönetim isteğinde oturumu ve tek yetkili kullanıcının kimliğini doğrular. Yazılar ve görseller Netlify Blobs içinde tutulur ve blogun okuma API'sinden sunulur. Yazı işlemleri GitHub'a commit göndermez.
 

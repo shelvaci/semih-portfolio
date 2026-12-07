@@ -262,10 +262,13 @@ test("image uploads require a production owner and validate the body size and me
   assert.equal((await upload(api.media, { requestOrigin: "https://other.example" })).status, 403);
   assert.equal((await upload(api.media, { type: "image/gif" })).status, 415);
   assert.equal((await upload(api.media, { type: "image/jpeg" })).status, 415);
-  assert.equal((await upload(api.media, { bytes: new Uint8Array(3 * 1024 * 1024 + 1) })).status, 413);
+  const maxImageBytes = 4 * 1024 * 1024;
+  assert.equal((await upload(api.media, { bytes: new Uint8Array(maxImageBytes + 1) })).status, 413);
   assert.equal(api.writes(), 0);
 
-  const response = await upload(api.media);
+  const imageAtLimit = Buffer.alloc(maxImageBytes);
+  pngImage.copy(imageAtLimit);
+  const response = await upload(api.media, { bytes: imageAtLimit });
   assert.equal(response.status, 201);
   const { id, url } = await response.json();
   assert.match(id, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
@@ -275,7 +278,7 @@ test("image uploads require a production owner and validate the body size and me
   assert.equal(image.status, 200);
   assert.equal(image.headers.get("content-type"), "image/png");
   assert.equal(image.headers.get("cache-control"), "no-store");
-  assert.deepEqual(Buffer.from(await image.arrayBuffer()), pngImage);
+  assert.deepEqual(Buffer.from(await image.arrayBuffer()), imageAtLimit);
 
   api.setUser(visitor);
   assert.equal((await read(api.media, imageRoute)).status, 403);

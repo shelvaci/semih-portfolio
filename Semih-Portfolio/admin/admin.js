@@ -28,7 +28,8 @@
   const adminEndpoint = "/api/blog/admin";
   const mediaEndpoint = "/api/blog/media";
   const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-  const maxImageSize = 3 * 1024 * 1024;
+  const maxUploadSize = 4 * 1024 * 1024;
+  const maxImageSize = 20 * 1024 * 1024;
   const mediaIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
   const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const dateFormat = new Intl.DateTimeFormat("tr-TR", {
@@ -84,7 +85,7 @@
   async function request(endpoint, data) {
     const options = { credentials: "same-origin", cache: "no-store", redirect: "error" };
     if (data) {
-      const upload = data instanceof File;
+      const upload = data instanceof Blob;
       options.method = "POST";
       options.headers = { "Content-Type": upload ? data.type : "application/json" };
       options.body = upload ? data : JSON.stringify(data);
@@ -411,22 +412,78 @@
     imageDialog.showModal();
   }
 
+  async function isAnimatedImage(file) {
+    if (file.type === "image/jpeg") return false;
+    const decoder = new TextDecoder();
+    if (file.type === "image/webp") {
+      const header = new Uint8Array(await file.slice(12, 21).arrayBuffer());
+      return decoder.decode(header.subarray(0, 4)) === "VP8X" && (header[8] & 0x02) !== 0;
+    }
+
+    const bytes = await file.arrayBuffer();
+    const chunks = new DataView(bytes);
+    // In an animated PNG, the animation control chunk comes before the image data.
+    for (let offset = 8; offset + 12 <= bytes.byteLength;) {
+      const type = decoder.decode(new Uint8Array(bytes, offset + 4, 4));
+      if (type === "acTL") return true;
+      if (type === "IDAT" || type === "IEND") return false;
+      offset += chunks.getUint32(offset) + 12;
+    }
+    return false;
+  }
+
+  async function prepareLargeImage(file) {
+    if (await isAnimatedImage(file)) throw new Error("Hareketli görseller en fazla 4 MB olabilir.");
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      throw new Error("Görsel açılamadı. Dosyayı kontrol edip yeniden dene.");
+    }
+
+    const canvas = element("canvas");
+    try {
+      const context = canvas.getContext("2d");
+      const type = file.type === "image/jpeg" ? file.type : "image/webp";
+      let scale = Math.min(1, 2560 / Math.max(bitmap.width, bitmap.height));
+      for (let attempt = 0; context && attempt < 4; attempt += 1) {
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        context.imageSmoothingQuality = "high";
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const optimized = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.9));
+        if (optimized?.size && optimized.size <= maxUploadSize) return optimized;
+        scale *= 0.72;
+      }
+    } finally {
+      bitmap.close();
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    throw new Error("Görsel küçültülemedi. Daha küçük bir dosya seç.");
+  }
+
   async function uploadImage(file, alt) {
     if (!imageTypes.has(file?.type)) {
       status(imageStatus, "JPG, PNG veya WebP biçiminde bir görsel seç.", "error");
       return;
     }
     if (!file.size || file.size > maxImageSize) {
-      status(imageStatus, file.size ? "Görsel en fazla 3 MB olabilir." : "Görsel dosyası boş.", "error");
+      status(imageStatus, file.size ? "Görsel en fazla 20 MB olabilir." : "Görsel dosyası boş.", "error");
       return;
     }
     const controls = Array.from(imageForm.elements);
     setEditorBusy(true);
     controls.forEach((control) => { control.disabled = true; });
-    status(imageStatus, "Görsel yükleniyor…");
     let paragraph;
     try {
-      const { id, url } = await request(mediaEndpoint, file);
+      let upload = file;
+      if (file.size > maxUploadSize) {
+        status(imageStatus, "Görsel küçültülüyor…");
+        upload = await prepareLargeImage(file);
+      }
+      status(imageStatus, "Görsel yükleniyor…");
+      const { id, url } = await request(mediaEndpoint, upload);
       const src = safeImageSource(url);
       if (!id || src !== `${mediaEndpoint}?id=${id}`) throw new Error("Görsel yüklenemedi.");
       paragraph = insertImage(imageRange, src, alt);

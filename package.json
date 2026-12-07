@@ -5,7 +5,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "esbuild lib/blog/identity-callback.mjs --bundle --platform=browser --format=esm --minify --outfile=Semih-Portfolio/admin/identity-callback.js",
+    "build": "npm run build:sanitizer && esbuild lib/blog/identity-callback.mjs --bundle --platform=browser --format=esm --minify --outfile=Semih-Portfolio/admin/identity-callback.js",
+    "build:sanitizer": "esbuild node_modules/sanitize-html/index.js --bundle --platform=node --format=esm --target=node22 --banner:js='import { createRequire } from \"node:module\"; const require = createRequire(import.meta.url);' --outfile=lib/blog/sanitizer.generated.mjs",
+    "pretest": "npm run build:sanitizer",
     "test": "node --test"
   },
   "dependencies": {

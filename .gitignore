@@ -4,3 +4,4 @@ node_modules/
 .env.*
 !.env.example
 Semih-Portfolio/admin/identity-callback.js
+lib/blog/sanitizer.generated.mjs

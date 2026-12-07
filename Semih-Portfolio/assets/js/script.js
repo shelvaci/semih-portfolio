@@ -3,6 +3,15 @@
    Keeps the site framework-free.
    ================================ */
 
+const identityLink = new URLSearchParams(window.location.hash.slice(1));
+const identityToken = ["invite_token", "recovery_token"].find((key) => identityLink.get(key));
+if (identityToken) {
+  const admin = new URL("admin/", window.location.href);
+  admin.hash = new URLSearchParams({ [identityToken]: identityLink.get(identityToken) }).toString();
+  window.location.replace(admin);
+}
+
+const siteHeader = document.getElementById("siteHeader");
 const loader = document.getElementById("loader");
 const menuToggle = document.getElementById("menuToggle");
 const navPanel = document.getElementById("navPanel");
@@ -14,10 +23,17 @@ const contactForm = document.getElementById("contactForm");
 const formMessage = document.getElementById("formMessage");
 const year = document.getElementById("year");
 const langToggle = document.getElementById("langToggle");
+const languageStorageKey = "portfolio-language";
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const translations = {
   tr: {
     "loader.title": "Portfolio Sistemi Başlatılıyor",
+    "nav.primary": "Ana menü",
+    "nav.logo": "Semih.dev ana sayfa",
+    "nav.openMenu": "Menüyü aç",
+    "nav.closeMenu": "Menüyü kapat",
+    "nav.switchLanguage": "İngilizceye geç",
     "nav.home": "Ana Sayfa",
     "nav.about": "Hakkımda",
     "nav.skills": "Yetenekler",
@@ -26,7 +42,8 @@ const translations = {
     "nav.contact": "İletişim",
     "nav.resume": "CV",
     "hero.eyebrow": "Bilgisayar Mühendisliği / Yazılım / Dijital Ürünler",
-    "hero.name": "Ben Semih Helvacıkara",
+    "hero.social": "Sosyal bağlantılar",
+    "hero.scroll": "Hakkımda bölümüne git",
     "hero.role": "Yazılım Geliştirme | Yapay Zeka Sistemleri | Otomasyon | Web, Veri & Dijital Ürünler",
     "hero.projects": "Projeleri Gör",
     "hero.contact": "İletişime Geç",
@@ -68,8 +85,8 @@ const translations = {
     "project1.desc": "Şüpheli ağ trafiğini makine öğrenmesiyle tespit etmeye odaklanan gerçek zamanlı intrusion detection sistemi.",
     "project2.type": "Yönetim Uygulaması",
     "project2.desc": "Ürün, sipariş ve kullanıcı yönetimi özellikleri olan cafe yönetim uygulaması.",
-    "project3.type": "Kurumsal Web Sitesi",
-    "project3.desc": "Proje sayfaları, haber yapısı ve iletişim kurgusu olan çok dilli Erasmus+ dernek sitesi.",
+    "project.deck.type": "Görev Yönetimi",
+    "project.deck.desc": "Görev atama, onay akışları, ekip takvimi ve iş yükü takibini bir araya getiren uygulama.",
     "project4.type": "Data / Otomasyon Aracı",
     "project4.desc": "Ürün tarama, pazar verisi toplama ve e-ticaret fırsatlarını puanlama üzerine çalışan analiz aracı.",
     "project5.type": "Startup / Mobil Uygulama Konsepti",
@@ -77,16 +94,29 @@ const translations = {
     "project5.note": "Bu proje ile TÜBİTAK başvurusu yapılmıştır.",
     "project6.type": "Kişisel Yönetim Uygulaması",
     "project6.desc": "Görevler, bütçe takibi, kişisel planlama ve günlük üretkenlik akışlarını tek panelde toplayan masaüstü uygulaması.",
+    "project.kiosk.type": "Kiosk Uygulaması",
+    "project.kiosk.desc": "Operasyon ekranını Android tabletlerde kiosk modunda çalıştıran, cihaz durumunu izleyen ve uzaktan yönetim sağlayan uygulama.",
+    "project.kys.type": "Kalite Yönetimi",
+    "project.kys.desc": "Doküman revizyonlarını, denetimleri, riskleri ve düzeltici faaliyetleri tek yerde yöneten kalite yönetim sistemi.",
     "experience.eyebrow": "Deneyim Devresi",
     "experience.title": "İş, Eğitim ve Teknoloji Sinyali",
-    "exp1.desc": "Grup içindeki otel ve bağlı işletmeler için teknik altyapı, web varlığı, dijital pazarlama ve ekip koordinasyonunu bir arada yöneten IT rolü.",
-    "exp1.b1": "Otel ve grup markaları için web/dijital altyapı üretimi",
-    "exp1.b2": "SEO, reklam ve performans odaklı dijital pazarlama çalışmaları",
-    "exp1.b3": "Departmanlar arası teknik ihtiyaç analizi ve çözüm uygulama",
+    "exp.sonmez.ongoing": "Devam ediyor",
+    "exp.sonmez.title": "Yazılım Geliştirici - Sönmez Global A.Ş.",
+    "exp.sonmez.desc": "İdari ekiplerin iş takibi ve saha operasyonları için şirket içi uygulamalar geliştirdim.",
+    "exp.sonmez.tasks": "Görev atama, onay akışları, ekip takvimi ve iş yükü takibini tek platformda birleştirdim.",
+    "exp.sonmez.kiosk": "Operasyon ekranları için Android kiosk uygulaması ve uzaktan cihaz takibi geliştirdim.",
+    "exp.sonmez.waste": "Üretimde fire takibi için kayıt ve izleme uygulaması geliştirdim.",
+    "exp.sonmez.reports": "Operasyon verilerini düzenli raporlara dönüştüren otomatik raporlama sistemleri geliştirdim.",
+    "exp1.title": "BT Müdürü - Uğurlu Group Hotels",
+    "exp1.desc": "Otel ve bağlı işletmeler için web siteleri ve dijital altyapı geliştirdim. Teknik danışmanlık, departmanlar arası ihtiyaç analizi, ekip koordinasyonu, SEO ve performans odaklı çevrimiçi reklam çalışmalarını yürüttüm.",
+    "exp2.title": "Yazılım Geliştirici ve Grup Direktörü - OCTA WORKS A.Ş",
     "exp2.desc": "Yazılım geliştirme tarafını grup operasyonlarıyla birleştiren; ekip, süreç ve proje yürütme sorumluluğu taşıyan yönetici/geliştirici deneyimi.",
+    "exp3.title": "Yazılım Geliştirici - ILGIZAN Electronic Services and Trade",
     "exp3.desc": "AI destekli masaüstü asistan, API entegrasyonları, entegrasyon sistemleri, Kali Linux ile güvenlik çalışmaları ve e-ticaret geliştirme deneyimi.",
+    "exp4.period": "2020 - Devam ediyor",
     "exp4.title": "Bilgisayar Mühendisliği + Yönetim Bilişim Sistemleri",
     "exp4.desc": "Hasan Kalyoncu Üniversitesi Bilgisayar Mühendisliği ve İstanbul Üniversitesi Yönetim Bilişim Sistemleri lisans eğitimleri.",
+    "exp5.category": "Projeler ve Sertifikalar",
     "exp5.title": "Erasmus+, Hackathon ve AI Projeleri",
     "exp5.desc": "Youthpass sertifikaları, Erasmus+ youth exchange deneyimi ve lojistik şirketleri için en karlı sevkiyat rotalarını belirleyen AI destekli hackathon projesi.",
     "stat1": "Erasmus+ Projesi",
@@ -94,27 +124,32 @@ const translations = {
     "stat3": "Web Uygulaması",
     "stat4": "AI / Otomasyon Konsepti",
     "stat5": "Kampanya Erişimi",
-    "resume.eyebrow": "Klasik Mod",
-    "resume.title": "Klasik versiyonu ister misin?",
+    "resume.title": "Özgeçmiş",
     "resume.download": "CV İndir",
     "resume.linkedin": "LinkedIn Gör",
-    "contact.eyebrow": "İletişim Kontrol Paneli",
-    "contact.title": "Bir şey inşa etmeye hazır mısın?",
     "form.name": "İsim",
-    "form.email": "Email",
+    "form.email": "E-posta",
     "form.message": "Mesaj",
     "form.send": "Mesaj Gönder",
     "form.namePlaceholder": "Adın",
     "form.emailPlaceholder": "mail@adresin.com",
     "form.messagePlaceholder": "Projen hakkında yaz",
-    "contact.ready": "> Bir şey inşa etmeye hazır mısın?",
+    "form.required": "Lütfen göndermeden önce tüm alanları doldur.",
+    "form.invalidEmail": "Lütfen geçerli bir e-posta adresi gir.",
+    "form.sending": "Mesaj gönderiliyor...",
+    "form.success": "Mesaj gönderildi. En kısa zamanda dönüş yapacağım.",
+    "form.failure": "Mesaj gönderilemedi. Lütfen e-posta ile iletişime geç.",
+    "contact.phone": "Telefon",
     "contact.location": "Konum: Türkiye",
-    "project.action.github": "GitHub'a Git",
-    "project.action.demo": "Demo Gör",
-        "footer.rights": "Tüm hakları saklıdır.",
+    "footer.rights": "Tüm hakları saklıdır.",
   },
   en: {
     "loader.title": "Initializing Portfolio System",
+    "nav.primary": "Primary navigation",
+    "nav.logo": "Semih.dev home",
+    "nav.openMenu": "Open menu",
+    "nav.closeMenu": "Close menu",
+    "nav.switchLanguage": "Switch to Turkish",
     "nav.home": "Home",
     "nav.about": "About",
     "nav.skills": "Skills",
@@ -123,7 +158,8 @@ const translations = {
     "nav.contact": "Contact",
     "nav.resume": "Resume",
     "hero.eyebrow": "Computer Engineering / Software / Digital Products",
-    "hero.name": "I'm Semih Helvacıkara",
+    "hero.social": "Social links",
+    "hero.scroll": "Go to About Me",
     "hero.role": "Software Development | Artificial Intelligence Systems | Automation | Web, Data & Digital Products",
     "hero.projects": "View Projects",
     "hero.contact": "Contact Me",
@@ -165,8 +201,8 @@ const translations = {
     "project1.desc": "A real-time intrusion detection system focused on detecting suspicious network traffic with machine learning.",
     "project2.type": "Management Application",
     "project2.desc": "A cafe management application with product, order, and user management features.",
-    "project3.type": "Corporate Website",
-    "project3.desc": "A multilingual Erasmus+ association website with project pages, news, and contact structure.",
+    "project.deck.type": "Task Management",
+    "project.deck.desc": "A task management app for assignments, approvals, team scheduling, and workload tracking.",
     "project4.type": "Data / Automation Tool",
     "project4.desc": "A tool for scanning products, collecting market data, and scoring e-commerce opportunities.",
     "project5.type": "Startup / Mobile App Concept",
@@ -174,16 +210,29 @@ const translations = {
     "project5.note": "A TÜBİTAK application was submitted with this project.",
     "project6.type": "Personal Management Application",
     "project6.desc": "A desktop application that brings tasks, budget tracking, personal planning, and daily productivity flows into one control panel.",
+    "project.kiosk.type": "Kiosk App",
+    "project.kiosk.desc": "An Android tablet app that runs an operations screen in kiosk mode and supports device monitoring and remote management.",
+    "project.kys.type": "Quality Management",
+    "project.kys.desc": "A quality management system for document revisions, audits, risks, and corrective actions.",
     "experience.eyebrow": "Timeline Circuit",
     "experience.title": "Work, Education and Technology Signal",
-    "exp1.desc": "An IT role combining technical infrastructure, web presence, digital marketing, and team coordination for hotels and affiliated businesses.",
-    "exp1.b1": "Built web and digital infrastructure for hotel and group brands",
-    "exp1.b2": "Worked on SEO, advertising, and performance-oriented digital marketing",
-    "exp1.b3": "Analyzed cross-department technical needs and implemented solutions",
+    "exp.sonmez.ongoing": "Present",
+    "exp.sonmez.title": "Software Developer - Sönmez Global A.Ş.",
+    "exp.sonmez.desc": "I developed internal applications for administrative teams and on-site operations.",
+    "exp.sonmez.tasks": "I brought task assignments, approval workflows, team scheduling, and workload tracking together in one platform.",
+    "exp.sonmez.kiosk": "I developed an Android kiosk app for operations screens with remote device monitoring.",
+    "exp.sonmez.waste": "I built an application for recording and monitoring production waste.",
+    "exp.sonmez.reports": "I built automated reporting systems that turn operational data into recurring reports.",
+    "exp1.title": "IT Manager - Uğurlu Group Hotels",
+    "exp1.desc": "I built websites and digital infrastructure for hotels and affiliated businesses. I handled technical consulting, cross-department needs assessment, team coordination, SEO, and performance-focused online advertising.",
+    "exp2.title": "Developer and Group Director - OCTA WORKS A.Ş",
     "exp2.desc": "A developer/director experience that combined software development with group operations, team coordination, process design, and project execution.",
+    "exp3.title": "Developer - ILGIZAN Electronic Services and Trade",
     "exp3.desc": "Experience across an AI-powered desktop assistant, API integrations, integration systems, Kali Linux security work, and e-commerce development.",
+    "exp4.period": "2020 - Present",
     "exp4.title": "Computer Engineering + Management Information Systems",
     "exp4.desc": "Bachelor studies in Computer Engineering at Hasan Kalyoncu University and Management Information Systems at Istanbul University.",
+    "exp5.category": "Projects and Certificates",
     "exp5.title": "Erasmus+, Hackathon and AI Projects",
     "exp5.desc": "Youthpass certificates, Erasmus+ youth exchange experience, and an AI-powered hackathon project for optimizing profitable shipping routes for logistics companies.",
     "stat1": "Erasmus+ Projects",
@@ -191,12 +240,9 @@ const translations = {
     "stat3": "Web Applications",
     "stat4": "AI / Automation Concepts",
     "stat5": "Campaign Reach",
-    "resume.eyebrow": "Classic Mode",
-    "resume.title": "Want the classic version?",
+    "resume.title": "Resume",
     "resume.download": "Download Resume",
     "resume.linkedin": "View LinkedIn",
-    "contact.eyebrow": "Contact Control Panel",
-    "contact.title": "Ready to build something?",
     "form.name": "Name",
     "form.email": "Email",
     "form.message": "Message",
@@ -204,11 +250,14 @@ const translations = {
     "form.namePlaceholder": "Your name",
     "form.emailPlaceholder": "your@email.com",
     "form.messagePlaceholder": "Tell me about your project",
-    "contact.ready": "> Ready to build something?",
+    "form.required": "Please complete all fields before sending.",
+    "form.invalidEmail": "Please enter a valid email address.",
+    "form.sending": "Sending message...",
+    "form.success": "Message sent successfully. I will reply as soon as possible.",
+    "form.failure": "Message could not be sent. Please contact me by email.",
+    "contact.phone": "Phone",
     "contact.location": "Location: Türkiye",
-    "project.action.github": "Open GitHub",
-    "project.action.demo": "View Demo",
-        "footer.rights": "All rights reserved.",
+    "footer.rights": "All rights reserved.",
   }
 };
 
@@ -233,14 +282,7 @@ let roles = roleSets[currentLanguage];
 let roleIndex = 0;
 let charIndex = 0;
 let deleting = false;
-let countersStarted = false;
-
-// Fade out the loading screen after the initial system-style boot animation.
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    loader.classList.add("hidden");
-  }, 1200);
-});
+let typingTimer;
 
 // Keep footer year current without touching the HTML later.
 year.textContent = new Date().getFullYear();
@@ -255,7 +297,7 @@ function typeLoop() {
 
     if (charIndex === currentRole.length) {
       deleting = true;
-      setTimeout(typeLoop, 1400);
+      typingTimer = window.setTimeout(typeLoop, 1400);
       return;
     }
   } else {
@@ -268,11 +310,12 @@ function typeLoop() {
     }
   }
 
-  setTimeout(typeLoop, deleting ? 38 : 72);
+  typingTimer = window.setTimeout(typeLoop, deleting ? 38 : 72);
 }
 
 function applyLanguage(language) {
   currentLanguage = language;
+  const copy = translations[language];
   roles = roleSets[currentLanguage];
   roleIndex = 0;
   charIndex = 0;
@@ -281,73 +324,127 @@ function applyLanguage(language) {
   document.documentElement.lang = currentLanguage;
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
-    if (translations[currentLanguage][key]) {
-      element.innerHTML = translations[currentLanguage][key];
+    if (copy[key]) {
+      element.textContent = copy[key];
     }
   });
 
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     const key = element.dataset.i18nPlaceholder;
-    if (translations[currentLanguage][key]) {
-      element.placeholder = translations[currentLanguage][key];
+    if (copy[key]) {
+      element.placeholder = copy[key];
     }
   });
 
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+    element.setAttribute("aria-label", copy[element.dataset.i18nAriaLabel]);
+  });
+
+  const menuLabel = menuToggle.getAttribute("aria-expanded") === "true" ? "nav.closeMenu" : "nav.openMenu";
+  menuToggle.setAttribute("aria-label", copy[menuLabel]);
   langToggle.textContent = currentLanguage === "tr" ? "EN" : "TR";
-  typingText.textContent = "";
+
+  window.clearTimeout(typingTimer);
+  if (prefersReducedMotion) {
+    typingText.textContent = roles[0];
+  } else {
+    typeLoop();
+  }
+}
+
+function getSavedLanguage() {
+  try {
+    return window.localStorage.getItem(languageStorageKey) === "en" ? "en" : "tr";
+  } catch {
+    return "tr";
+  }
 }
 
 langToggle.addEventListener("click", () => {
   applyLanguage(currentLanguage === "tr" ? "en" : "tr");
+  try {
+    window.localStorage.setItem(languageStorageKey, currentLanguage);
+  } catch {
+    // Language switching still works when the browser blocks storage.
+  }
 });
 
-applyLanguage("tr");
-typeLoop();
+applyLanguage(getSavedLanguage());
+langToggle.hidden = false;
+
+// Fade after loading, with a time limit for a slow resource.
+const dismissLoader = () => loader.classList.add("hidden");
+const loaderTimeout = window.setTimeout(dismissLoader, 5000);
+window.addEventListener("load", () => {
+  window.setTimeout(() => {
+    window.clearTimeout(loaderTimeout);
+    dismissLoader();
+  }, 1200);
+}, { once: true });
+loader.hidden = false;
 
 // Mobile navigation toggle with accessible expanded state.
-menuToggle.addEventListener("click", () => {
-  const isOpen = navPanel.classList.toggle("open");
+function setMenuOpen(isOpen) {
+  navPanel.classList.toggle("open", isOpen);
   menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute(
+    "aria-label",
+    translations[currentLanguage][isOpen ? "nav.closeMenu" : "nav.openMenu"]
+  );
+}
+
+menuToggle.addEventListener("click", () => {
+  setMenuOpen(!navPanel.classList.contains("open"));
 });
 
 navLinks.forEach((link) => {
   link.addEventListener("click", () => {
-    navPanel.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
+    setMenuOpen(false);
   });
 });
 
+siteHeader.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navPanel.classList.contains("open")) {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+
+siteHeader.classList.add("menu-ready");
+menuToggle.hidden = false;
+
 // Intersection observer handles reveal animations and active nav state.
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-      }
-    });
-  },
-  { threshold: 0.14 }
-);
+if ("IntersectionObserver" in window) {
+  if (!prefersReducedMotion) {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
 
-document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
+    document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
+  }
 
-const sectionObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
 
-      const activeLink = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
-      navLinks.forEach((link) => link.classList.remove("active"));
+        const activeLink = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        navLinks.forEach((link) => link.classList.toggle("active", link === activeLink));
+      });
+    },
+    { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+  );
 
-      if (activeLink) {
-        activeLink.classList.add("active");
-      }
-    });
-  },
-  { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
-);
-
-document.querySelectorAll("main section[id]").forEach((section) => sectionObserver.observe(section));
+  document.querySelectorAll("main section[id]").forEach((section) => sectionObserver.observe(section));
+}
 
 // Touch-friendly skill cards: desktop flips on hover, mobile and keyboard can toggle.
 document.querySelectorAll(".skill-card").forEach((card) => {
@@ -361,6 +458,9 @@ document.querySelectorAll(".skill-card").forEach((card) => {
       card.classList.toggle("flipped");
     }
   });
+
+  card.classList.add("skill-interactive");
+  card.tabIndex = 0;
 });
 
 // Animated counters start once the stats section becomes visible.
@@ -388,25 +488,24 @@ function animateCounter(counter) {
   requestAnimationFrame(updateCounter);
 }
 
-const statsObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting && !countersStarted) {
-        countersStarted = true;
-        document.querySelectorAll("[data-count]").forEach(animateCounter);
-      }
-    });
-  },
-  { threshold: 0.35 }
-);
-
 const statsSection = document.querySelector(".stats");
-if (statsSection) {
+if (statsSection && "IntersectionObserver" in window && !prefersReducedMotion) {
+  const statsObserver = new IntersectionObserver(
+    (entries, observer) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        statsSection.querySelectorAll("[data-count]").forEach(animateCounter);
+      }
+    },
+    { threshold: 0.35 }
+  );
   statsObserver.observe(statsSection);
 }
 
-function encodeFormData(form) {
-  return new URLSearchParams(new FormData(form)).toString();
+function showFormMessage(key, color) {
+  formMessage.dataset.i18n = key;
+  formMessage.textContent = translations[currentLanguage][key];
+  formMessage.style.color = color;
 }
 
 // Contact form validation and Netlify Forms submission.
@@ -420,32 +519,22 @@ contactForm.addEventListener("submit", async (event) => {
   const submitButton = contactForm.querySelector('button[type="submit"]');
 
   if (!name || !email || !message) {
-    formMessage.textContent =
-      currentLanguage === "tr"
-        ? "Lütfen göndermeden önce tüm alanları doldur."
-        : "Please complete all fields before sending.";
-    formMessage.style.color = "#ff7adf";
+    showFormMessage("form.required", "#ff7adf");
     return;
   }
 
   if (!emailPattern.test(email)) {
-    formMessage.textContent =
-      currentLanguage === "tr"
-        ? "Lütfen geçerli bir email adresi gir."
-        : "Please enter a valid email address.";
-    formMessage.style.color = "#ff7adf";
+    showFormMessage("form.invalidEmail", "#ff7adf");
     return;
   }
 
   try {
     submitButton.disabled = true;
-    formMessage.textContent =
-      currentLanguage === "tr" ? "Mesaj gönderiliyor..." : "Sending message...";
-    formMessage.style.color = "#22f7ff";
+    showFormMessage("form.sending", "#22f7ff");
 
     const formData = new FormData(contactForm);
 
-    const response = await fetch("/", {
+    const response = await fetch(contactForm.action, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded"
@@ -457,28 +546,21 @@ contactForm.addEventListener("submit", async (event) => {
       throw new Error("Netlify form submission failed.");
     }
 
-    formMessage.textContent =
-      currentLanguage === "tr"
-        ? "İletim başarılı. En kısa zamanda dönüş yapacağım."
-        : "Message sent successfully. I will reply as soon as possible.";
-    formMessage.style.color = "#44ffb7";
+    showFormMessage("form.success", "#44ffb7");
 
     contactForm.reset();
-  } catch (error) {
-    formMessage.textContent =
-      currentLanguage === "tr"
-        ? "Mesaj gönderilemedi. Lütfen email ile iletişime geç."
-        : "Message could not be sent. Please contact me by email.";
-    formMessage.style.color = "#ff7adf";
+  } catch {
+    showFormMessage("form.failure", "#ff7adf");
   } finally {
     submitButton.disabled = false;
   }
 });
-
-
+contactForm.noValidate = true;
 
 // Mouse glow and subtle neon triangle parallax.
 window.addEventListener("pointermove", (event) => {
+  if (prefersReducedMotion) return;
+
   const { clientX, clientY } = event;
 
   if (cursorGlow) {
@@ -496,7 +578,7 @@ window.addEventListener("pointermove", (event) => {
 // Project cards get a small 3D tilt on precise pointers.
 document.querySelectorAll(".project-card").forEach((card) => {
   card.addEventListener("pointermove", (event) => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
+    if (prefersReducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
 
     const rect = card.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -508,13 +590,8 @@ document.querySelectorAll(".project-card").forEach((card) => {
   });
 
   card.addEventListener("pointerleave", () => {
-    card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0)";
-  });
-});
+    if (prefersReducedMotion) return;
 
-// Empty project slots stay visible for future links without jumping the page.
-document.querySelectorAll(".pending-link").forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
+    card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0)";
   });
 });

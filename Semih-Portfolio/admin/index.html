@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Blog yönetimi | Semih Helvacıkara</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/blog.css" />
+    <link rel="stylesheet" href="../assets/css/blog-admin.css" />
+    <script defer src="../blog/taxonomy.js"></script>
+    <script defer src="admin.js"></script>
+  </head>
+  <body class="blog-page blog-admin-page">
+    <header class="blog-header">
+      <nav class="container blog-nav" aria-label="Yönetim menüsü">
+        <a href="../index.html" class="logo" aria-label="Semih.dev ana sayfa">Semih<span>.dev</span></a>
+        <div class="blog-nav-actions">
+          <a href="../blog/index.html">Blog</a>
+          <button id="admin-logout" class="admin-text-button" type="button" hidden>Çıkış yap</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container admin-main">
+      <noscript><p class="admin-notice">Yönetim panelini açmak için JavaScript gerekli.</p></noscript>
+
+      <section id="admin-auth" class="admin-auth" aria-labelledby="admin-auth-title">
+        <h1 id="admin-auth-title">Yönetim girişi</h1>
+        <p id="admin-auth-status" class="admin-status" role="status">Oturum kontrol ediliyor…</p>
+        <form id="admin-login-form" class="admin-fields" method="post" hidden>
+          <label>E-posta <input name="email" type="email" autocomplete="username" maxlength="254" required /></label>
+          <label>Parola <input name="password" type="password" autocomplete="current-password" required /></label>
+          <button class="btn btn-primary" type="submit">Giriş yap</button>
+        </form>
+        <form id="admin-invite-form" class="admin-fields" method="post" hidden>
+          <label>Yeni parola <input name="password" type="password" autocomplete="new-password" required /></label>
+          <button class="btn btn-primary" type="submit">Hesabı etkinleştir</button>
+        </form>
+      </section>
+
+      <section id="admin-archive" aria-labelledby="admin-archive-title" hidden>
+        <div class="admin-heading">
+          <h1 id="admin-archive-title" tabindex="-1">Yazılar</h1>
+          <button id="admin-new" class="btn btn-primary" type="button">Yeni yazı</button>
+        </div>
+        <p id="admin-archive-status" class="admin-status" role="status"></p>
+        <ul id="admin-posts" class="admin-posts"></ul>
+      </section>
+
+      <section id="admin-editor" class="admin-editor" aria-labelledby="admin-editor-title" hidden>
+        <div class="admin-heading admin-editor-heading">
+          <button id="admin-back" class="admin-text-button" type="button">← Yazılara dön</button>
+          <h1 id="admin-editor-title">Yeni yazı</h1>
+        </div>
+        <form id="admin-post-form" method="post">
+          <div class="admin-writing">
+            <label for="admin-title">Başlık</label>
+            <input id="admin-title" class="admin-title" name="title" type="text" maxlength="160" required />
+            <label for="admin-summary">Özet</label>
+            <textarea id="admin-summary" class="admin-summary" name="summary" rows="2" maxlength="360"></textarea>
+            <span id="admin-body-label">Yazı</span>
+            <div id="admin-body" class="admin-body blog-reading-body" contenteditable="true" role="textbox" aria-labelledby="admin-body-label" aria-multiline="true" aria-required="true" data-empty="true" data-placeholder="Yazını buraya yapıştır."></div>
+          </div>
+
+          <div class="admin-post-details">
+            <div>
+              <label for="admin-category">Kategori</label>
+              <select id="admin-category" name="category" required><option value="">Seç</option></select>
+            </div>
+            <div id="admin-format-field" hidden>
+              <label for="admin-format">Yazı biçimi</label>
+              <select id="admin-format" name="format"><option value="">Seç (isteğe bağlı)</option></select>
+            </div>
+            <div>
+              <label for="admin-language">Yazı dili</label>
+              <select id="admin-language" name="language"><option value="tr">Türkçe</option><option value="en">İngilizce</option></select>
+            </div>
+          </div>
+
+          <div class="admin-actions">
+            <button id="admin-preview-button" class="btn btn-ghost" type="button">Önizle</button>
+            <button id="admin-publish-button" class="btn btn-primary" type="submit">Yayımla</button>
+          </div>
+          <p id="admin-editor-status" class="admin-status" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <dialog id="admin-preview" class="admin-dialog admin-preview" aria-labelledby="admin-preview-heading">
+      <div class="admin-dialog-bar">
+        <h2 id="admin-preview-heading">Önizleme</h2>
+        <form method="dialog"><button class="btn btn-ghost" type="submit" autofocus>Kapat</button></form>
+      </div>
+      <article id="admin-preview-post" class="blog-reading-post"></article>
+    </dialog>
+
+    <dialog id="admin-confirm" class="admin-dialog" aria-labelledby="admin-confirm-heading">
+      <h2 id="admin-confirm-heading">Yazıyı yayımla</h2>
+      <p id="admin-confirm-description">Yazı blogda herkese açık olacak.</p>
+      <form class="admin-actions" method="dialog">
+        <button class="btn btn-ghost" type="submit" value="cancel" autofocus>Vazgeç</button>
+        <button id="admin-confirm-button" class="btn btn-primary" type="submit" value="confirm">Yayımla</button>
+      </form>
+    </dialog>
+  </body>
+</html>

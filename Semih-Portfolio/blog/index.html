@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Semih Helvacıkara'nın sohbet yazıları, uygulama notları ve vaka incelemeleri." />
+    <title>Blog | Semih Helvacıkara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../assets/css/blog.css" />
+    <script defer src="taxonomy.js"></script>
+    <script defer src="blog.js"></script>
+  </head>
+  <body class="blog-page">
+    <header class="blog-header">
+      <nav class="container blog-nav" aria-label="Ana menü">
+        <a href="../index.html" class="logo">Semih<span>.dev</span></a>
+        <div class="blog-nav-actions">
+          <a href="../index.html" data-blog-copy="portfolio">Portfolyo</a>
+          <a href="index.html" aria-current="page" data-blog-copy="title">Blog</a>
+          <button type="button" class="blog-language" id="blog-language" hidden>EN</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container blog-main">
+      <p id="blog-preview-notice" class="blog-preview-notice" data-blog-copy="preview" hidden>Örnek yazılar</p>
+
+      <section class="blog-list" id="blog-list-view">
+        <h1 class="blog-title" data-blog-copy="title">Blog</h1>
+        <nav class="blog-filter-list" id="blog-filter-list" aria-label="Kategoriler"></nav>
+
+        <noscript><p class="blog-empty">Yazıları görmek için JavaScript gerekli.</p></noscript>
+        <p class="blog-empty" id="blog-empty" role="status" hidden></p>
+
+        <div class="blog-results" id="blog-results" hidden>
+          <section class="blog-featured" id="blog-featured" aria-labelledby="blog-featured-title" hidden>
+            <h2 class="blog-section-title" id="blog-featured-title" data-blog-copy="featured">Öne çıkan</h2>
+            <div id="blog-featured-post"></div>
+          </section>
+
+          <section class="blog-recent" id="blog-recent" aria-labelledby="blog-recent-title" hidden>
+            <h2 class="blog-section-title" id="blog-recent-title" data-blog-copy="recent">Son yazılar</h2>
+            <div class="blog-post-list" id="blog-post-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <div class="blog-reader" id="blog-reader" hidden>
+        <a class="blog-back" href="index.html" id="blog-back">
+          <span aria-hidden="true">←</span><span data-blog-copy="back">Yazılara dön</span>
+        </a>
+        <p class="blog-empty" id="blog-reading-status" role="status" hidden></p>
+        <article id="blog-reading-post" class="blog-reading-post" hidden></article>
+      </div>
+    </main>
+  </body>
+</html>

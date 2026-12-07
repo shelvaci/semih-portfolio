@@ -1,0 +1,19 @@
+{
+  "name": "semih-portfolio",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "esbuild lib/blog/identity-callback.mjs --bundle --platform=browser --format=esm --minify --outfile=Semih-Portfolio/admin/identity-callback.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12",
+    "@netlify/identity": "2.0.1",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

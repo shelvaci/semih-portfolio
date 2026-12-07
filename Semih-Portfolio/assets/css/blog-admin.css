@@ -2,6 +2,50 @@
   color-scheme: dark;
 }
 
+.admin-header {
+  border-bottom: 1px solid var(--line);
+  background: rgba(5, 8, 22, 0.4);
+}
+
+.admin-nav {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-block: 8px;
+}
+
+.admin-nav .logo {
+  flex: none;
+}
+
+.admin-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.admin-nav-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.admin-nav-actions a:hover {
+  color: var(--text);
+}
+
+.admin-header :is(a, button):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
 .admin-main {
   width: min(900px, calc(100% - 40px));
   padding-block: clamp(36px, 7vw, 82px);
